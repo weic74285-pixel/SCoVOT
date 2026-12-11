@@ -1,78 +1,131 @@
 # SCoVOT
 
-SCoVOT identifies spatial domains across sampled time points by combining expression and spatial context with relational optimal transport. It uses residual multi-scale GraphSAGE, variance-conditioned residual fusion, and coherence-weighted fused unbalanced Gromov–Wasserstein transport (FUGW).
+SCoVOT is a Python package for spatial domain identification and domain correspondence analysis across sampled time points. It combines multi-scale graph encoding, adaptive feature fusion, and relational optimal transport for spatial transcriptomics data.
+
+## Repository
+
+- GitHub: https://github.com/weic74285-pixel/SCoVOT
+- Authors: [software citation metadata](CITATION.cff)
+- Contact: [GitHub Issues](https://github.com/weic74285-pixel/SCoVOT/issues)
+
+## Data Sources
+
+The experiments in this project use public spatial transcriptomics datasets from the following official sources:
+
+1. Retinal degeneration
+   - GEO dataset: [GSE248517](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE248517)
+
+2. Chicken Heart development
+   - GEO dataset: [GSE149457](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE149457)
+
+3. DSS-induced colitis and recovery
+   - GEO dataset: [GSE245274](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE245274)
+
+4. Spinal cord injury
+   - GEO dataset: [GSE234774](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE234774)
+
+Dataset-specific preprocessing, feature panels, and reference annotations are described in the [data preparation notes](docs/data.md).
+
+## Official Documentation
+
+- [Installation and dependencies](docs/installation.md)
+- [Input format](docs/input_contract.md)
+- [Data preparation](docs/data.md)
+- [Model implementation](docs/model.md)
+- [Clustering and evaluation](docs/evaluation.md)
+- [Reproducibility settings](docs/reproducibility.md)
+
+## Demo Notebooks
+
+Each dataset has one SCoVOT example notebook. The notebooks cover the prepared input, SCoVOT training, saved outputs, and the corresponding evaluation or downstream analysis.
+
+1. [Retinal degeneration](examples/Retina.ipynb)
+   - Primary specimen set, SVG input: 682 spots and 1,730 genes.
+   - Recorded mean ARI / AMI / Homogeneity: **0.786887 / 0.792022 / 0.793817**.
+
+2. [Chicken Heart development](examples/ChickenHeart.ipynb)
+   - Four developmental stages: 6,596 spots and 2,771 genes.
+   - Recorded mean ARI / AMI / Homogeneity: **0.602899 / 0.638551 / 0.639788**.
+
+3. [DSS colitis and recovery](examples/DSSColitis.ipynb)
+   - Four timepoints: 13,159 spots and 3,000 genes.
+   - Recorded mean ARI / AMI / Homogeneity: **0.467202 / 0.635356 / 0.703313**.
+
+4. [Spinal cord injury](examples/SpinalCord.ipynb)
+   - One replicate block across three stages: 2,520 spots and 3,000 genes.
+   - Spatial domains, domain composition, and post-fit temporal correspondence.
+
+All four notebooks call the `scovot` package and train the SCoVOT model. Set the local prepared-input paths in the first cell and select a new output directory. The displayed reference scores describe recorded study runs; running a notebook calculates scores from its own saved SCoVOT representation. Original data and notebook figure outputs are not embedded.
+
+## Contents
+
+This repository includes:
+
+- the core package code in `src/scovot/`
+- training configurations in `configs/`
+- one SCoVOT example notebook per dataset in `examples/`
+- a small synthetic-data helper and expected Chicken Heart metrics for validation
+- native transport build and result-validation scripts in `scripts/`
+- installation, model, and evaluation documentation in `docs/`
+- tests in `tests/`
+- packaging metadata in `pyproject.toml`
+
+Large datasets, trained weights, manuscript files, and original figures are not bundled in the repository.
 
 ## Installation
 
-The recorded training environment uses Linux, Python 3.10.4, PyTorch 2.5.0 with CUDA 12.1, and PyG 2.5.3. Create a separate environment; installation does not require changing an existing research environment.
-
-From this repository directory:
+Create a clean Python environment first:
 
 ```bash
 conda create -n scovot python=3.10.4 pip
 conda activate scovot
+```
+
+Install PyTorch and the matching PyG extensions for CUDA 12.1:
+
+```bash
 python -m pip install torch==2.5.0 --index-url https://download.pytorch.org/whl/cu121
 python -m pip install -r requirements-pyg-cu121.txt
+```
+
+Then install the package and build the native transport backend:
+
+```bash
 python -m pip install -e ".[train]"
 python scripts/build_ot.py
-scovot --help
 ```
 
-The native transport backend requires a C++ compiler. The `train` extra installs the Python training stack; the separate PyG wheel file supplies matching native extensions. For CPU installation, environment details, and official wheel sources, see [installation](docs/installation.md).
+The native backend requires Linux and a C++ compiler. CPU installation instructions and recorded dependency versions are provided in the [installation documentation](docs/installation.md).
 
-## Quick start with synthetic data
+## Notes
 
-This example checks the workflow on synthetic data; it is not a biological benchmark. Each output path must be new.
+- Training reads prepared expression from `X`, raw counts from `layers["counts"]`, timepoint identifiers from `obs["timepoint"]`, and coordinates from `obsm["spatial"]`.
+- The generic preprocessing command performs full-library normalization followed by `log1p` and optional selection of a supplied gene list. Use the documented dataset-specific preparation for study comparisons.
+- Reference labels are supplied separately to evaluation. Training cluster counts and evaluation cluster counts are independent settings.
+- `torch-geometric` and its native extensions must match the installed PyTorch and CUDA versions.
+- Default training uses seed 1993, 100 epochs, float64 arithmetic, and two CPU threads. See [reproducibility settings](docs/reproducibility.md) and [release verification](docs/verification.md).
+- `python -m scovot` supports the same commands as `scovot`.
+
+## Minimal Usage
+
+Train SCoVOT on a prepared input with the selected dataset configuration:
 
 ```bash
-python examples/make_toy_data.py --output data/toy_raw.h5ad --reference data/toy_labels.csv
-scovot preprocess -i data/toy_raw.h5ad -o data/toy_prepared.h5ad
-scovot train -i data/toy_prepared.h5ad -o results/toy --config configs/toy.yaml --device cuda:0 --save-model
-scovot evaluate -i results/toy/latent.h5ad --labels data/toy_labels.csv --clusters 3,3 -o results/toy_metrics.csv
+scovot train -i data/prepared.h5ad -o results/run \
+  --config configs/chicken_heart.yaml --device cuda:0 --save-model
 ```
 
-Use `--device cpu` when CUDA is unavailable. `python -m scovot` supports the same commands as `scovot`. Help, preprocessing, and evaluation can be used without installing PyTorch.
-
-## Run on prepared study data
-
-Prepare an AnnData file with expression in `X`, raw counts in `layers["counts"]`, chronological `obs["timepoint"]`, and two-dimensional coordinates in `obsm["spatial"]`. Spot and gene identifiers must be unique. See the [input contract](docs/input_contract.md) and [dataset preparation notes](docs/data.md).
+The four dataset notebooks above provide their complete training, evaluation, and output-inspection commands. Command-line help is also available:
 
 ```bash
-scovot train --config configs/chicken_heart.yaml -i data/prepared_chicken.h5ad -o results/chicken_heart --device cuda:0 --threads 2 --save-model
-scovot evaluate -i results/chicken_heart/latent.h5ad --labels data/chicken_labels.csv --clusters 5,7,7,6 -o results/chicken_metrics.csv --predictions results/chicken_predictions.csv
-python scripts/verify_run.py --run results/chicken_heart --input data/prepared_chicken.h5ad --epochs 100 --metrics results/chicken_metrics.csv --reference-metrics examples/chicken_heart_expected_metrics.csv
+scovot train --help
+scovot evaluate --help
 ```
 
-The reference CSV contains `spot_id`, `timepoint`, and `reference_region`. Labels are supplied only to evaluation. Training uses ten cluster centers per time point by default; evaluation cluster counts are separate, explicit inputs. The Chicken Heart example evaluates days 4, 7, 10, and 14 with 5, 7, 7, and 6 clusters, respectively.
+## Citation
 
-`preprocess --mode lognorm` normalizes the complete count library, applies `log1p`, and then selects an optional supplied gene panel. It does not reproduce every dataset-specific pipeline. In particular, study SVG inputs use fixed gene lists and their documented normalization/scaling. Use the corresponding prepared H5AD for comparison with a recorded study run.
+If this repository supports your research, please cite the software using [CITATION.cff](CITATION.cff).
 
-## Model
+Wei Cheng, Xiang Ao, Chunyang Meng, Yanbing Xiao, Anping Xiong, and Yi Jiang. SCoVOT. GitHub repository. https://github.com/weic74285-pixel/SCoVOT
 
-- **Spatial context:** three mean-GraphSAGE layers combine residual connections with learned layer weights.
-- **Expression representation:** a sparse variational Gaussian process provides a spatially informed expression mean and variance.
-- **Adaptive feature fusion:** a gate uses the two means and log variances to correct both branch means; their concatenation forms the latent representation. Decoder sampling retains the original branch variances.
-- **Temporal correspondence:** FUGW combines cluster-center feature differences and within-section relative spatial geometry. A coherence weight controls the geometry term. The solved transport plan is fixed during the corresponding alignment-loss update.
-
-The method supports unequal numbers of spots across time points because transport is computed between cluster centers. A default ten-center configuration produces a 10 × 10 plan for each adjacent pair. The output is a latent representation for spatial-domain clustering; temporal correspondence is not a cell-lineage reconstruction.
-
-See [model details](docs/model.md), [evaluation](docs/evaluation.md), and [reproducibility](docs/reproducibility.md).
-
-The refactoring passed numerical compatibility checks and a new 100-epoch Chicken Heart run with unchanged per-period ARI, AMI, and homogeneity. See the [release verification](docs/verification.md) for settings and measured results.
-
-## Data and release contents
-
-The source release contains code, configuration files, documentation, and tests. It does not include study data, trained weights, manuscript files, or original figures. Public data accessions and the additional prepared-input requirements are listed in [data preparation](docs/data.md).
-
-## Development
-
-```bash
-python -m pip install -e ".[dev]"
-python -m pytest tests/test_cli.py tests/test_data.py tests/test_evaluation.py
-```
-
-These tests cover preprocessing and evaluation without requiring GPU dependencies. See [manual GitHub upload](docs/github_upload.md) for publishing the prepared source directory.
-
-## License and citation
-
-The source is distributed under the [MIT License](LICENSE). It includes code adapted from SpaDOT; the upstream copyright is retained in [NOTICE](NOTICE). Software citation metadata is provided in [CITATION.cff](CITATION.cff).
+The source code is distributed under the [MIT License](LICENSE). Third-party notices are provided in [NOTICE](NOTICE).

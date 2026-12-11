@@ -1,6 +1,7 @@
 """Input preparation and the training-data boundary, independent of PyTorch."""
 
 from collections.abc import Mapping
+from numbers import Integral
 from pathlib import Path
 
 import anndata as ad
@@ -71,6 +72,15 @@ def validate_training_data(adata: ad.AnnData, config: Mapping) -> ad.AnnData:
     sizes = adata.obs["timepoint"].value_counts()
     if any(sizes[tp] <= config["max_neighbors"] for tp in order):
         raise ValueError("Every timepoint must contain more spots than max_neighbors")
+    if "spatial_graph_neighbors" in config:
+        neighbors = config["spatial_graph_neighbors"]
+        if (isinstance(neighbors, bool) or not isinstance(neighbors, Integral)
+                or not 0 < neighbors <= config["max_neighbors"]
+                or neighbors >= min(sizes[tp] for tp in order)):
+            raise ValueError(
+                "spatial_graph_neighbors must be a positive integer no larger than "
+                "max_neighbors and smaller than every timepoint's spot count"
+            )
     inducing = config["inducing_point_nums"]
     if not len(order) <= inducing <= adata.n_obs:
         raise ValueError("inducing_point_nums must be between the timepoint count and N")

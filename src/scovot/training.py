@@ -71,8 +71,12 @@ def prepare_dataloader(adata, model_config):
         tp_dataset = MyDataset(tp_loc, tp_adata.X, tp_ix)
         dataset_dict[tp] = tp_dataset
         # --- Neighborloader for graph data
-        # Keep at least one neighbor for small inputs; cardiac cutoffs are unchanged.
-        _utils._Cal_Spatial_Net(tp_adata, k_cutoff=max(1, min(model_config['max_neighbors'], model_config['knn_cutoff']*round(1/1000*tp_adata.n_obs))),
+        # A prepared-data protocol may specify graph degree independently of sampling.
+        graph_neighbors = model_config.get(
+            'spatial_graph_neighbors',
+            max(1, min(model_config['max_neighbors'], model_config['knn_cutoff']*round(1/1000*tp_adata.n_obs)))
+        )
+        _utils._Cal_Spatial_Net(tp_adata, k_cutoff=graph_neighbors,
                                max_neigh=model_config['max_neighbors'])
         tp_adj = torch.tensor(tp_adata.uns['adj'], dtype=model_config['dtype'])
         tp_edge_index, _ = dense_to_sparse(tp_adj)

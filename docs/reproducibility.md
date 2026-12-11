@@ -46,3 +46,9 @@ Use a new output directory for each run. Preprocessing and evaluation similarly 
 Retain the prepared-input checksum, exact gene list and order, observation order, source annotation provenance, configuration, installation versions, compiler information, command line, run manifest, and evaluation CSV. Compare per-time-point scores as well as the equal-time-point mean. The release uses one specified seed; it does not provide a multi-seed uncertainty estimate.
 
 The default code performs the recorded native transport computation. It does not silently insert an alternative numerical solver or substitute a result from another run. The manuscript's separately identified solver-stabilization analyses are not a change to this default training interface.
+
+## Dataset notebooks
+
+There is one notebook per dataset: primary retinal SVG, Chicken Heart, DSS colitis, and spinal cord replicate block 1. The notebooks expose the input, output, and dataset-configuration paths. Chicken Heart retains two threads and the default inter-op setting; the other three examples specify four threads and inter-op one. The spinal cord example also sets `MKL_NUM_THREADS=4`, as in its recorded execution.
+
+The primary-retina configuration restores six graph neighbors while retaining one sampled neighbor per hop. This setting describes the recorded input graph and does not change the SCoVOT encoder or loss. Historical retinal, DSS, and spinal training runners also enabled additional numerical transport recovery when required. The notebooks use the current package's native solver and display new measured scores separately from archived study-run scores; they do not silently install a recovery routine. Use `RUN_TRAINING=False` to inspect an existing saved run. The current package has additionally been checked by loading these three archived SCoVOT checkpoints and reproducing their saved representations, as described in [release verification](verification.md).

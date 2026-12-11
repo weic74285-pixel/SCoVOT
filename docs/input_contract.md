@@ -51,3 +51,9 @@ Cluster counts are always explicit, in ascending numeric period order (declared 
 ## Synthetic example
 
 `python examples/make_toy_data.py --output toy_raw.h5ad --reference toy_reference.csv` creates two synthetic periods with 48 spots each, spatial structure and positive integer counts using seed 1993. The reference file is separate from training features. These synthetic data are for checking the workflow and are not paper data or a biological benchmark.
+
+## Dataset notebook configurations
+
+The four dataset notebooks each call the SCoVOT package. `configs/retina_svg.yaml` uses 682 pooled inducing points and sets `spatial_graph_neighbors: 6` to retain the primary-retina study graph. This optional setting controls graph construction only; NeighborLoader sampling keeps its separate formula (one neighbor per hop for these small retinal sections). Other dataset configurations retain the default graph formula. The optional value must be a positive integer no larger than `max_neighbors` and smaller than every section's spot count.
+
+The retinal and DSS source references use `reference_label`; the notebooks rename it to `reference_region` in a new evaluation file. When the source reference omits `timepoint`, the notebook joins it from the input observation metadata by `spot_id`. It never derives training features or cluster counts from reference annotations. The spinal cord example has no regional reference CSV and reports domains and correspondence instead.

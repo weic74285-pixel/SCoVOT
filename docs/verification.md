@@ -32,3 +32,11 @@ The maximum absolute difference between the new and recorded embeddings was `1.0
 - The release contains no manuscript documents, original figures, real study H5AD files, checkpoints, compiled libraries, or credentials.
 
 The additional input guards report invalid filename prefixes, unsupported timepoint identifiers, and empty inducing-point allocations without changing the valid benchmark computation. Small synthetic slices use at least one spatial neighbor. No dataset-specific model tuning was introduced during this refactoring.
+
+## Dataset notebook update
+
+The expanded regression suite passed all 48 tests in the recorded server environment. The optional graph-degree configuration is tested independently from neighbor sampling; the default Chicken Heart graph and sampling counts remain 6/12/12/12.
+
+Using the current `scovot.models.scovot.SCoVOT` class, three archived SCoVOT checkpoints were loaded with `strict=True` and their embeddings recomputed on GPU: primary retinal SVG, DSS colitis, and spinal cord replicate block 1. All three recomputed embeddings matched their archived embeddings exactly in this check. Retinal and DSS mean ARI/AMI/homogeneity also matched their recorded values exactly. These checks used saved model states and did not retrain these three datasets. The two spinal post-fit 10 × 10 transport plans converged with solver errors below `1e-7`. Hashes of all 11 protected input, reference, checkpoint, and embedding files remained unchanged.
+
+Each of the four dataset notebooks has valid compiled Python cells and cleared outputs. They contain SCoVOT training commands and dataset-specific evaluation or correspondence analysis, without embedding study data or original figures.
