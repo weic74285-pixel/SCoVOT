@@ -1,6 +1,6 @@
 # Manual GitHub upload
 
-Publish only the prepared source directory. Manuscript files, original figures, study H5AD files, trained weights, logs, local environments, and credentials are outside this release.
+Publish only the prepared source directory, including the selected model overview in `assets/`. Manuscript files, other manuscript figures, study H5AD files, trained weights, logs, local environments, and credentials are outside this release.
 
 1. Create an empty GitHub repository using your own account and chosen repository name.
 2. Open **Add file → Upload files** and upload the contents of the prepared source directory, including its source subdirectories.

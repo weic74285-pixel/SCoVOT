@@ -29,7 +29,7 @@ The maximum absolute difference between the new and recorded embeddings was `1.0
 - The five-command synthetic workflow completed data generation, preprocessing, 12-epoch GPU training, evaluation, and artifact validation.
 - Wheel construction and help/version commands from an isolated wheel installation passed.
 - Hashes of 44 protected original source, input, reference, and benchmark-result files remained unchanged.
-- The release contains no manuscript documents, original figures, real study H5AD files, checkpoints, compiled libraries, or credentials.
+- Apart from the explicitly selected README model overview, the release contains no manuscript documents, other manuscript figures, real study H5AD files, checkpoints, compiled libraries, or credentials.
 
 The additional input guards report invalid filename prefixes, unsupported timepoint identifiers, and empty inducing-point allocations without changing the valid benchmark computation. Small synthetic slices use at least one spatial neighbor. No dataset-specific model tuning was introduced during this refactoring.
 

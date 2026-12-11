@@ -1,3 +1,5 @@
+![SCoVOT model overview](assets/Graphic%20Abstract.svg)
+
 # SCoVOT
 
 SCoVOT is a Python package for spatial domain identification and domain correspondence analysis across sampled time points. It combines multi-scale graph encoding, adaptive feature fusion, and relational optimal transport for spatial transcriptomics data.
@@ -70,7 +72,7 @@ This repository includes:
 - tests in `tests/`
 - packaging metadata in `pyproject.toml`
 
-Large datasets, trained weights, manuscript files, and original figures are not bundled in the repository.
+The SCoVOT model overview is included in `assets/`. Large datasets, trained weights, manuscript files, and other manuscript figures are not bundled in the repository.
 
 ## Installation
 

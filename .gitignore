@@ -42,6 +42,9 @@ figures/
 *.eps
 *.ai
 
+# The selected SCoVOT model overview is displayed in the README.
+!assets/Graphic Abstract.svg
+
 # Research inputs and generated results stay outside source control.
 data/
 datasets/
