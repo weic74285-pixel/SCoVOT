@@ -1,0 +1,12 @@
+# Training dependencies excluding hardware-specific PyTorch/PyG wheels.
+# Follow docs/installation.md to install those wheels first.
+numpy==1.26.4
+scipy==1.15.3
+pandas>=1.5,<3
+anndata==0.9.1
+scikit-learn==1.7.2
+PyYAML>=6,<7
+torch-geometric==2.5.3
+POT==0.9.5
+scanpy==1.9.8
+tqdm>=4.66,<5

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite this software record."
+type: software
+title: SCoVOT
+version: 0.1.0
+date-released: 2026-12-11
+license: MIT
+authors:
+  - given-names: Wei
+    family-names: Cheng
+  - given-names: Xiang
+    family-names: Ao
+  - given-names: Chunyang
+    family-names: Meng
+  - given-names: Yanbing
+    family-names: Xiao
+  - given-names: Anping
+    family-names: Xiong
+  - given-names: Yi
+    family-names: Jiang
+abstract: >-
+  SCoVOT combines residual multi-scale graph encoding, adaptive feature fusion,
+  and coherence-weighted relational optimal transport for spatial domain
+  identification across sampled time points.

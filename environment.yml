@@ -1,0 +1,10 @@
+name: scovot
+channels:
+  - conda-forge
+dependencies:
+  - python=3.10.4
+  - pip
+  - pip:
+      - -r requirements.txt
+# Then install the selected PyTorch/PyG binaries and this package as documented
+# in docs/installation.md. A C++ compiler is needed for the native OT backend.

@@ -1,0 +1,5 @@
+--find-links https://data.pyg.org/whl/torch-2.5.0+cpu.html
+--only-binary=:all:
+pyg-lib==0.4.0+pt25cpu
+torch-sparse==0.6.18+pt25cpu
+torch-scatter==2.1.2+pt25cpu

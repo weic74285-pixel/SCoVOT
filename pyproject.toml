@@ -1,0 +1,58 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scovot"
+version = "0.1.0"
+description = "Spatial domain identification across time points with adaptive feature fusion and relational optimal transport"
+readme = "README.md"
+requires-python = ">=3.10,<3.13"
+license = {file = "LICENSE"}
+authors = [
+  {name = "Wei Cheng"},
+  {name = "Xiang Ao"},
+  {name = "Chunyang Meng"},
+  {name = "Yanbing Xiao"},
+  {name = "Anping Xiong"},
+  {name = "Yi Jiang"},
+]
+keywords = ["spatial transcriptomics", "optimal transport", "spatial domains"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Operating System :: POSIX :: Linux",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+]
+dependencies = [
+  "numpy==1.26.4",
+  "scipy==1.15.3",
+  "pandas>=1.5,<3",
+  "anndata==0.9.1",
+  "scikit-learn==1.7.2",
+  "PyYAML>=6,<7",
+]
+
+[project.optional-dependencies]
+train = [
+  "torch==2.5.0",
+  "torch-geometric==2.5.3",
+  "POT==0.9.5",
+  "scanpy==1.9.8",
+  "tqdm>=4.66,<5",
+]
+dev = ["pytest>=8,<9", "build>=1.2,<2"]
+
+[project.scripts]
+scovot = "scovot.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+scovot = ["config.yaml"]
+"scovot.transport" = ["*.cpp", "*.hpp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

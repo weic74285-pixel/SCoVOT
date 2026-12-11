@@ -1,0 +1,46 @@
+maxiter: 12
+ot_epoch: 10
+batch_size: 32
+z_dim: 20
+n_clusters: 3
+seed: 1993
+lr: 0.0003
+svgp_encoder_layers:
+  - 32
+  - 16
+spatial_hidden_dim: 32
+decoder_layers:
+  - 16
+  - 32
+kernel_type: "Gaussian"
+kernel_scale: 0.1
+inducing_point_nums: 48
+lambda1: 0.1
+beta1: 1.0
+beta2: 0.0001
+knn_cutoff: 6
+max_neighbors: 30
+omiga1: 0.1
+omiga2: 0.1
+omiga3: 1.0
+ot_config:
+  growth_iters: 3
+  ot_epochs: 10
+  epsilon: 0.01
+  epsilon0: 1
+  lambda1: 0.1
+  lambda2: 10.0
+  tau: 1000
+  scaling_iter: 3000
+  inner_iter_max: 50
+  tolerance: 0.00000001
+  max_iter: 10000000
+  batch_size: 5
+  extra_iter: 1000
+  numItermax: 1000000
+  use_Py: false
+  use_C: true
+  profiling: false
+  method: "waddington"
+mass_preserving_ot: true
+use_relational_geometry: true

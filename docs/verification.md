@@ -1,0 +1,34 @@
+# Release verification
+
+The refactored source was checked on 11 December 2026 using the recorded Linux/Python 3.10.4, PyTorch 2.5.0/CUDA 12.1 environment and an NVIDIA RTX 4090. Existing research environments were used without installing or upgrading packages.
+
+## Numerical compatibility
+
+- Initial parameter names and tensor values matched the frozen benchmark implementation exactly.
+- One paired forward pass, backward pass, and AdamW update produced bitwise-equal values.
+- The refactored model loaded the original checkpoint state with `strict=True`.
+- The native OT backend was rebuilt from unchanged C++ source with GCC 11.4.0. The maximum absolute difference in a paired transport-plan check was `2.78e-17`.
+
+## Training and evaluation
+
+A new 100-epoch Chicken Heart run used seed 1993, two CPU threads, float64, the same 6,596 spots and 2,771 genes, and separate evaluation labels. All losses and the 6,596-by-20 saved embedding were finite. Every per-period metric and its equal-period mean matched the recorded benchmark, with maximum absolute metric difference zero.
+
+| Time point | ARI | AMI | Homogeneity |
+| --- | ---: | ---: | ---: |
+| Day 4 | 0.425307753356 | 0.518488151293 | 0.532197529686 |
+| Day 7 | 0.558977236655 | 0.643555829260 | 0.647338538311 |
+| Day 10 | 0.699416074513 | 0.715223118742 | 0.710990725380 |
+| Day 14 | 0.727893819302 | 0.676938069780 | 0.668624948693 |
+| Equal-period mean | 0.602898720957 | 0.638551292269 | 0.639787935518 |
+
+The maximum absolute difference between the new and recorded embeddings was `1.08e-8`; metric equality does not imply that the entire optimization trajectory was bitwise identical. Full-precision expected metrics are in [the example CSV](../examples/chicken_heart_expected_metrics.csv).
+
+## Software and preservation checks
+
+- All 36 tests passed in the recorded server environment.
+- The five-command synthetic workflow completed data generation, preprocessing, 12-epoch GPU training, evaluation, and artifact validation.
+- Wheel construction and help/version commands from an isolated wheel installation passed.
+- Hashes of 44 protected original source, input, reference, and benchmark-result files remained unchanged.
+- The release contains no manuscript documents, original figures, real study H5AD files, checkpoints, compiled libraries, or credentials.
+
+The additional input guards report invalid filename prefixes, unsupported timepoint identifiers, and empty inducing-point allocations without changing the valid benchmark computation. Small synthetic slices use at least one spatial neighbor. No dataset-specific model tuning was introduced during this refactoring.
