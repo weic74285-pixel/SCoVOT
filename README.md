@@ -57,7 +57,7 @@ Each dataset has one SCoVOT example notebook. The notebooks cover the prepared i
    - One replicate block across three stages: 2,520 spots and 3,000 genes.
    - Spatial domains, domain composition, and post-fit temporal correspondence.
 
-All four notebooks call the `scovot` package and train the SCoVOT model. Set the local prepared-input paths in the first cell and select a new output directory. The displayed reference scores describe recorded study runs; running a notebook calculates scores from its own saved SCoVOT representation. Original data and notebook figure outputs are not embedded.
+Each notebook shows the outputs of a 100-epoch SCoVOT run started from scratch, including the loss summary and spatial domain plots. The three annotated examples also report clustering scores, with the study results shown alongside for comparison. The spinal cord example reports domain composition and transport between consecutive stages. To reproduce a run, set the prepared-input paths in the first cell and choose a fresh output directory.
 
 ## Contents
 
